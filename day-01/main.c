@@ -19,6 +19,7 @@ int main(void) {
     int *nums = NULL;                   // int array initiated with no memory (yet)
     size_t count = 0, capacity = 0;
     long part1 = 0;
+    long part2 = 0;
 
     while (fgets(line, sizeof line, stdin)) {
         line[strcspn(line, "\n")] = '\0'; // Strips trailing newline
@@ -56,9 +57,13 @@ int main(void) {
     // Sort array
     qsort(nums, count, sizeof *nums, compare_int);
 
-    // Determine the 3 most common integers
-    int c1 = 0, c2 = 0, c3 = 0;     // counts
-    int v1 = 0, v2 = 0, v3 = 0;     // values
+    // 3 most common integers
+    int gc1 = 0, gc2 = 0, gc3 = 0;
+    int gv1 = 0, gv2 = 0, gv3 = 0;
+
+    // 3 least common integers
+    int lc1 = INT_MAX, lc2 = INT_MAX, lc3 = INT_MAX;
+    int lv1 = 0, lv2 = 0, lv3 = 0;
 
     size_t i = 0;
     while (i < count) {
@@ -68,28 +73,44 @@ int main(void) {
             run++;
             i++;
         }
+        
+        // Determine 3 most common
+        if (run > gc1) {
+            gc3 = gc2; gv3 = gv2;
+            gc2 = gc1; gv2 = gv1;
+            gc1 = run; gv1 = value;
+        } else if (run > gc2) {
+            gc3 = gc2; gv3 = gv2;
+            gc2 = run; gv2 = value;
+        } else if (run > gc3) {
+            gc3 = run; gv3 = value;
+        }
 
-        if (run > c1) {
-            // current run becomes c1, c1 becomes c2, c2 becomes c3
-            c3 = c2;    v3 = v2;
-            c2 = c1;    v2 = v1;
-            c1 = run;   v1 = value;
-        } else if (run > c2) {
-            // current run becomes c2, c2 becomes c3
-            c3 = c2;    v3 = v2;
-            c2 = run;   v2 = value;
-        } else if (run > c3) {
-            // current run becomes c3
-            c3 = run;   v3 = value;
+        // Determine 3 least common
+        if (run < lc1) {
+            lc3 = lc2; lv3 = lv2;
+            lc2 = lc1; lv2 = lv1;
+            lc1 = run; lv1 = value;
+        } else if (run < lc2) {
+            lc3 = lc2; lv3 = lv2;
+            lc2 = run; lv2 = value;
+        } else if (run < lc3) {
+            lc3 = run; lv3 = value;
         }
     }
-    printf("Most common: %d (%d occurences)\n", v1, c1);
-    printf("Second most common: %d (%d occurences)\n", v2, c2);
-    printf("Third most common: %d (%d occurences)\n", v3, c3);
+    printf("Most common: %d (%d occurences)\n", gv1, gc1);
+    printf("Second most common: %d (%d occurences)\n", gv2, gc2);
+    printf("Third most common: %d (%d occurences)\n", gv3, gc3);
 
-    part1 = v1 * v2 * v3;
+    printf("Least common: %d (%d occurences)\n", lv1, lc1);
+    printf("Second least common: %d (%d occurences)\n", lv2, lc2);
+    printf("Third least common: %d (%d occurences)\n", lv3, lc3);
+
+    part1 = gv1 * gv2 * gv3;
+    part2 = lv1 * lv2 * lv3;
     free(nums);
 
     printf("Part 1: %ld\n", part1);
+    printf("Part 2: %ld\n", part2);
     return EXIT_SUCCESS;
 }
